@@ -1,0 +1,56 @@
+<!-- templates/admin.html -->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Admin Panel</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <div class="logo"><svg viewBox="0 0 24 24"><path d="M12 2C9 6 7 7 4 8c3 0 5 2 5 6 0 4-1 6-5 8 3-1 7-3 10-9 2-4 1-7-2-11z"/></svg></div>
+        <div class="title"><h1>Admin Panel</h1><p>Manage dataset & model</p></div>
+      </div>
+      <div class="links"><a class="btn secondary" href="/">User View</a></div>
+    </header>
+
+    <main class="app" style="max-width:900px">
+      <section class="card">
+        <h3 style="margin-top:0">Upload Dataset</h3>
+        {% with messages = get_flashed_messages() %}
+          {% if messages %}
+            <div style="color:lightgreen;margin-bottom:12px">
+              {% for m in messages %} {{ m }} {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+
+        <form method="post" enctype="multipart/form-data">
+          <label>Admin Password</label>
+          <input name="password" type="password" required placeholder="Enter admin password">
+          <div style="margin-top:10px">
+            <input type="file" name="dataset" accept=".csv">
+            <button class="btn" type="submit">Upload</button>
+          </div>
+        </form>
+
+        <hr style="border-color:rgba(255,255,255,0.03); margin:16px 0">
+
+        <h4>Retrain Model</h4>
+        <form method="post">
+          <input name="password" type="password" required placeholder="Password to retrain">
+          <input type="hidden" name="action" value="retrain">
+          <div style="margin-top:10px">
+            <button class="btn">Retrain Model</button>
+            <a class="btn secondary" href="/download_sessions">Download Sessions</a>
+          </div>
+        </form>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

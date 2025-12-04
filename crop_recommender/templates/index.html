@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Crop Recommendation System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+
+    <style>
+        /* Background image setup */
+        body {
+            background: url('https://www.morningagclips.com/wp-content/uploads/2022/11/colsa-research-complex-crop-rotations-involve-many-different-crops-1-720x400.jpg')
+                        no-repeat center center fixed;
+            background-size: cover;
+            margin: 0;
+            padding: 0;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .overlay {
+            background: rgba(0, 0, 0, 0.6);
+            min-height: 100vh;
+            padding: 40px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        /* Main form card */
+        .form-card {
+            background: rgba(15, 23, 36, 0.9);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+            color: #fff;
+            width: 60%;
+        }
+
+        h1 {
+            margin-top: 0;
+            font-size: 26px;
+            color: #44c8a1;
+            text-align: center;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .form-row .field {
+            flex: 1;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            color: #9aa6b2;
+            margin-bottom: 6px;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            border-radius: 8px;
+            border: none;
+            background: rgba(255,255,255,0.08);
+            color: white;
+            font-size: 14px;
+            outline: none;
+        }
+
+        /* red border for invalid fields */
+        .input-error {
+            border: 2px solid #ff4d4d !important;
+        }
+
+        button {
+            display: block;
+            width: 100%;
+            background: linear-gradient(90deg, #44c8a1, #2fbf8d);
+            color: #0a1a16;
+            font-weight: 700;
+            padding: 12px;
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            transition: transform 0.2s ease;
+        }
+
+        button:hover {
+            transform: scale(1.03);
+        }
+
+        /* Admin button */
+        .admin-btn {
+            position: absolute;
+            top: 15px;
+            right: 40px;
+            background: linear-gradient(90deg, #44c8a1, #2fbf8d);
+            color: #0b1f17;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-weight: 600;
+            text-decoration: none;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .admin-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 14px rgba(0,0,0,0.4);
+        }
+
+        /* How it works info card */
+        .info-card {
+            position: absolute;
+            top: 60px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(12px);
+            border-radius: 12px;
+            padding: 18px 20px;
+            color: #fff;
+            width: 260px;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.3);
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .info-card h3 {
+            color: #44c8a1;
+            margin-top: 0;
+            margin-bottom: 10px;
+            font-size: 15px;
+        }
+
+        .info-card ul {
+            padding-left: 18px;
+            margin: 0;
+        }
+
+        .info-card li {
+            margin-bottom: 6px;
+        }
+
+        /* Flash messages */
+        .flash-messages {
+            margin-bottom: 10px;
+        }
+
+        .flash-messages p {
+            background: rgba(255, 77, 77, 0.15);
+            border: 1px solid #ff4d4d;
+            color: #ffb3b3;
+            padding: 8px 10px;
+            border-radius: 8px;
+            font-size: 13px;
+            margin: 0 0 6px 0;
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .container {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .form-card {
+                width: 90%;
+            }
+
+            .info-card {
+                position: relative;
+                top: 20px;
+                right: 0;
+                width: 90%;
+                margin-top: 20px;
+            }
+
+            .admin-btn {
+                top: 10px;
+                right: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="overlay">
+        <div class="container">
+
+            <!-- Admin Access Button -->
+            <a href="{{ url_for('admin') }}" class="admin-btn">⚙️ Admin Login</a>
+
+            <!-- How it Works Card -->
+            <div class="info-card">
+                <h3>🌾 How It Works</h3>
+                <ul>
+                    <li>Enter soil nutrients (N, P, K, pH).</li>
+                    <li>Provide your location 🌍 to fetch live weather.</li>
+                    <li>AI model analyzes data 🤖.</li>
+                    <li>Recommends the best crops 🌱 for your field.</li>
+                </ul>
+            </div>
+
+            <!-- Prediction Form -->
+            <div class="form-card">
+                <h1>Crop Recommendation System</h1>
+
+                <!-- FLASH MESSAGES FROM FLASK -->
+                {% with messages = get_flashed_messages() %}
+                  {% if messages %}
+                    <div class="flash-messages">
+                      {% for msg in messages %}
+                        <p>{{ msg }}</p>
+                      {% endfor %}
+                    </div>
+                  {% endif %}
+                {% endwith %}
+
+                <form id="cropForm" method="POST" action="/">
+                    <div class="form-row">
+                        <div class="field">
+                            <label for="N">Nitrogen (N)</label>
+                            <input id="N" type="number" step="any" name="N" min="0" required>
+                        </div>
+                        <div class="field">
+                            <label for="P">Phosphorus (P)</label>
+                            <input id="P" type="number" step="any" name="P" min="0" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="field">
+                            <label for="K">Potassium (K)</label>
+                            <input id="K" type="number" step="any" name="K" min="0" required>
+                        </div>
+                        <div class="field">
+                            <label for="ph">pH Value</label>
+                            <input id="ph" type="number" step="any" name="ph" min="0" max="14" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="field">
+                            <label for="location">Location / City</label>
+                            <input id="location" type="text" name="location" placeholder="e.g. Hyderabad" required>
+                        </div>
+                    </div>
+
+                    <button type="submit">Predict Best Crop 🌱</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // client-side validation for negative values
+        const form = document.getElementById("cropForm");
+        form.addEventListener("submit", function (e) {
+            const fields = ["N", "P", "K", "ph"];
+            let hasError = false;
+
+            fields.forEach(id => {
+                const input = document.getElementById(id);
+                input.classList.remove("input-error");
+                const value = parseFloat(input.value);
+
+                if (isNaN(value) || value < 0 || (id === "ph" && (value < 0 || value > 14))) {
+                    hasError = true;
+                    input.classList.add("input-error");
+                }
+            });
+
+            if (hasError) {
+                e.preventDefault();
+                alert("Please enter non-negative values for N, P, K and pH between 0 and 14.");
+            }
+        });
+    </script>
+</body>
+</html>

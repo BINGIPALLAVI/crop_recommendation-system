@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crop Recommendation Result</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            background: url('https://www.morningagclips.com/wp-content/uploads/2022/11/colsa-research-complex-crop-rotations-involve-many-different-crops-1-720x400.jpg') no-repeat center center fixed;
+            background-size: cover;
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            padding: 0;
+            color: #fff;
+        }
+
+        .overlay {
+            background: rgba(0, 0, 0, 0.7);
+            min-height: 100vh;
+            padding: 40px;
+        }
+
+        .result-card {
+            background: rgba(15, 23, 36, 0.9);
+            border-radius: 15px;
+            max-width: 700px;
+            margin: 0 auto;
+            padding: 30px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+        }
+
+        h1 {
+            text-align: center;
+            color: #44c8a1;
+            margin-bottom: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            color: #fff;
+            margin-bottom: 30px;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 8px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .back-btn {
+            display: inline-block;
+            background: linear-gradient(90deg, #44c8a1, #2fbf8d);
+            color: #052525;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            text-decoration: none;
+            text-align: center;
+            transition: transform 0.2s ease;
+        }
+
+        .back-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .chart-container {
+            width: 100%;
+            height: 300px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+<div class="overlay">
+    <div class="result-card">
+        <h1>🌾 Crop Recommendation Results</h1>
+
+        <h3>Top Recommended Crops:</h3>
+        <table>
+            <tr>
+                <th>Crop</th>
+                <th>Confidence (%)</th>
+            </tr>
+            {% for item in results %}
+            <tr>
+                <td>{{ item.crop }}</td>
+                <td>{{ item.confidence }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+
+        <div class="chart-container">
+            <canvas id="confidenceChart"></canvas>
+        </div>
+
+        <div style="text-align:center; margin-top:20px;">
+            <a href="/" class="back-btn">🔙 Back to Home</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    const crops = {{ results|tojson }};
+    const labels = crops.map(c => c.crop);
+    const data = crops.map(c => c.confidence);
+
+    const ctx = document.getElementById('confidenceChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Prediction Confidence (%)',
+                data: data,
+                backgroundColor: ['#44c8a1', '#2fbf8d', '#1c9b75'],
+                borderRadius: 8,
+                borderSkipped: false
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { display: false },
+                title: {
+                    display: true,
+                    text: 'Model Confidence for Recommended Crops',
+                    color: '#fff',
+                    font: { size: 16 }
+                }
+            },
+            scales: {
+                x: {
+                    ticks: { color: '#fff' },
+                    grid: { display: false }
+                },
+                y: {
+                    beginAtZero: true,
+                    ticks: { color: '#fff' },
+                    grid: { color: 'rgba(255,255,255,0.1)' }
+                }
+            }
+        }
+    });
+</script>
+</body>
+</html>
